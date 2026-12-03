@@ -20421,6 +20421,32 @@ function info(message) {
   process.stdout.write(message + os4.EOL);
 }
 
+// packages/action/src/errorMessage.ts
+function errorMessage(e) {
+  if (e instanceof Error) {
+    return e.message;
+  }
+  if (typeof e === "string") {
+    return e;
+  }
+  if (e && typeof e === "object") {
+    const { status, errorMessages, errors, message } = e;
+    const parts = [];
+    if (status !== void 0) parts.push(`status ${status}`);
+    if (typeof message === "string") parts.push(message);
+    if (Array.isArray(errorMessages)) parts.push(...errorMessages.map(String));
+    if (errors && typeof errors === "object") {
+      parts.push(...Object.entries(errors).map(([k, v]) => `${k}: ${v}`));
+    }
+    if (parts.length > 0) return `Golive error: ${parts.join(" - ")}`;
+    try {
+      return JSON.stringify(e);
+    } catch {
+    }
+  }
+  return String(e);
+}
+
 // packages/golive-client/src/client/core/bodySerializer.gen.ts
 var jsonBodySerializer = {
   bodySerializer: (body) => JSON.stringify(body, (_key, value) => typeof value === "bigint" ? value.toString() : value)
@@ -26023,7 +26049,7 @@ async function sendEnvironmentInfo() {
     });
     setOutput("status", "success");
   } catch (e) {
-    setFailed(e instanceof Error ? e.message : String(e));
+    setFailed(errorMessage(e));
     setOutput("status", "failed");
   }
 }
