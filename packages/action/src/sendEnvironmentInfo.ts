@@ -1,4 +1,5 @@
 import { debug, error, info, setFailed, setOutput } from '@actions/core'
+import { errorMessage } from './errorMessage'
 import { DeploymentInfo, EnvironmentInfo, GoliveClient, NamedReference } from '@apwide/golive-client'
 import { findIssueKeys } from '@apwide/github-client'
 import { SendEnvironmentInfoInput, parseInput } from './input'
@@ -89,7 +90,7 @@ export async function sendEnvironmentInfo() {
     })
     setOutput('status', 'success')
   } catch (e) {
-    setFailed(e instanceof Error ? e.message : String(e))
+    setFailed(errorMessage(e))
     setOutput('status', 'failed')
   }
 }
